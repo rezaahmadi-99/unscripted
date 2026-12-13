@@ -41,7 +41,9 @@ def mailpit():
 
     with warnings.catch_warnings():
         warnings.filterwarnings("ignore", category=DeprecationWarning, module="testcontainers.*")
-        container = MailpitContainer().start()
+        # The delivery test logs in without STARTTLS; Mailpit hides AUTH on plain
+        # connections unless this test-only option is explicitly enabled.
+        container = MailpitContainer().with_env("MP_SMTP_AUTH_ALLOW_INSECURE", "true").start()
 
     try:
         yield container
